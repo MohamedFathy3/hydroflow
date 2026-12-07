@@ -24,7 +24,7 @@ export const categories = [
   { name: "خراطيم ووصلات", english: "Hoses & fittings", icon: "fitting" as const, description: "توصيلات مناسبة لاحتياجك الصناعي" },
 ];
 
-export const products: Product[] = [
+const productData: Product[] = [
   // Brand links below are a random demo assignment requested by the user, not verified manufacturer data.
   { slug: "air-preparation-unit", name: "وحدة خدمة هواء", brand: "fito", image: "/product/481194786_969509322030888_2710457754460565121_n.jpg", category: "هواء مضغوط", summary: "ترشيح وتنظيم وتزييت الهواء لخطوط التشغيل.", description: "وحدة تحضير هواء تجمع وظائف الترشيح وتنظيم الضغط والتزييت في منظومة واحدة. اختَر المقاس ومعدل التدفق المناسبين بعد مراجعة متطلبات الخط.", applications: ["تجهيز خطوط الهواء", "حماية الصمامات والأسطوانات", "معدات التعبئة والتغليف"], icon: "air", color: "blue" },
   { slug: "pneumatic-cylinder", name: "أسطوانة نيوماتيك", brand: "acl", category: "هواء مضغوط", summary: "حركة خطية لمهام المناولة والتشغيل.", description: "أسطوانة هوائية للاستخدام في تطبيقات الحركة الخطية داخل خطوط الإنتاج. تتحدد الأبعاد ونوع التثبيت والشوط وفقًا لتصميم الماكينة.", applications: ["المناولة والرفع الخفيف", "خطوط التجميع", "ماكينات الإنتاج"], icon: "pressure", color: "teal" },
@@ -53,7 +53,11 @@ export const products: Product[] = [
   { slug: "dual-air-service-unit", name: "وحدة خدمة هواء مزدوجة", image: "/product/768372601_1393280512987098_7922844615599933075_n.jpg", category: "هواء مضغوط", summary: "وحدة مزدوجة لمعالجة وتنظيم الهواء.", description: "وحدة خدمة هواء مزدوجة للترشيح وتنظيم الضغط. يُرجى تحديد مقاس التوصيل ومعدل التدفق المطلوب.", applications: ["خطوط الهواء", "معدات المصانع", "وحدات النيوماتيك"], icon: "air", color: "blue" },
   { slug: "compact-air-regulator", name: "بلف هواء يدوي", image: "/product/768398691_1392640323051117_3894969435124404197_n.jpg", category: "هواء مضغوط", summary: "تحكم يدوي مباشر في تدفق الهواء المضغوط.", description: "بلف هواء يدوي للتحكم في مرور الهواء داخل دوائر النيوماتيك. يُحدد عدد المنافذ ومقاس التوصيل حسب التطبيق.", applications: ["دوائر الهواء", "معدات التشغيل", "لوحات التحكم"], icon: "air", color: "teal" },
   { slug: "pneumatic-fitting-collection", name: "تشكيلة وصلات نيوماتيك", image: "/product/images (1).jpg", category: "خراطيم ووصلات", summary: "وصلات نيوماتيك متعددة للاستخدام الصناعي.", description: "تشكيلة وصلات بأشكال مختلفة لخطوط الهواء. حدّد شكل الوصلة وقطر الأنبوب ونوع السن عند الطلب.", applications: ["توصيل الأنابيب", "شبكات الهواء", "الصيانة الصناعية"], icon: "fitting", color: "teal" },
-].map((product) => ({ ...product, price: 2000 })).filter((product) => Boolean(product.image));
+];
+
+export const products: Product[] = productData
+  .map((product) => ({ ...product, price: 2000 }))
+  .filter((product) => Boolean(product.image));
 
 export function getProduct(slug: string) {
   return products.find((product) => product.slug === slug);
