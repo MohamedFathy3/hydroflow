@@ -5,7 +5,7 @@ const carouselCategoryDefinitions = [
   { slug: "hydraulic-lines", image: "/images/hero-hydraulics.svg" },
   { slug: "hoses", image: "/images/hero-hydraulic-cylinder.svg" },
   { slug: "pressure-gauges", image: "/images/hero-pressure-control.svg" },
-  { slug: "stainless-steel-lines", image: "/images/hero-fittings.svg" },
+  // { slug: "stainless-steel-lines", image: "/images/hero-fittings.svg" },
 ] satisfies readonly { slug: (typeof storeCategories)[number]["slug"]; image: string }[];
 
 export const carouselCategories = carouselCategoryDefinitions.map(({ slug, image }) => {

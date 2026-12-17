@@ -22,13 +22,13 @@ export const storeCategories = [
     description: "عدادات لمراقبة ضغط الهواء والزيت في التطبيقات الصناعية.",
     productCategories: ["مكوّنات وتحكم"] as string[],
   },
-  {
-    slug: "stainless-steel-lines",
-    name: "لوازم خطوط الاستانلس",
-    english: "Stainless Steel Lines",
-    description: "لوازم ومكوّنات خطوط الاستانلس الصناعية حسب مواصفات الخامة والمقاس والتطبيق.",
-    productCategories: [] as string[],
-  },
+  // {
+  //   slug: "stainless-steel-lines",
+  //   name: "لوازم خطوط الاستانلس",
+  //   english: "Stainless Steel Lines",
+  //   description: "لوازم ومكوّنات خطوط الاستانلس الصناعية حسب مواصفات الخامة والمقاس والتطبيق.",
+  //   productCategories: [] as string[],
+  // },
   {
     slug: "hoses",
     name: "خراطيم ",
