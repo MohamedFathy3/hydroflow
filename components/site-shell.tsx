@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpLeft, ChevronDown, Headset, MapPin, Menu, MessageCircle, Phone, Search, ShoppingCart, X } from "lucide-react";
+import { ArrowUpLeft, ChevronDown, Headset, MapPin, Menu, MessageCircle, Phone, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { useCart } from "@/components/cart-context";
 import { brands } from "@/lib/brands";
 import { products } from "@/lib/products";
@@ -41,6 +41,7 @@ export function Header() {
           </form>
           <div className="header-actions">
             <Link href="/products/" className="header-products"><span>تصفّح المنتجات</span><ArrowUpLeft size={15} /></Link>
+            <Link href="/profile/" className="profile-link"><UserRound size={18} /><span>حسابي</span></Link>
             <Link href="/cart/" className="cart-link"><ShoppingCart size={19} /><span>عربة التسوق</span>{count > 0 && <b className="cart-count">{count}</b>}</Link>
           </div>
           <button className="mobile-menu" onClick={() => { setOpen(!open); setActiveMenu(null); }} aria-label={open ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={open}>{open ? <X /> : <Menu />}</button>

@@ -1,4 +1,4 @@
-import { productDraftSchema, registerSchema, type PortalOrder, type ProductDraft } from "./contracts";
+import { profileSchema, productDraftSchema, registerSchema, type PortalOrder, type ProductDraft } from "./contracts";
 import { portalRepository } from "./repository";
 
 export class AccountService {
@@ -18,6 +18,11 @@ export class AccountService {
     return customer;
   }
 
+  updateProfile(id: string, input: unknown): void {
+    const data = profileSchema.parse(input);
+    portalRepository.update((state) => ({ ...state, customers: state.customers.map((customer) => customer.id === id ? { ...customer, ...data } : customer) }));
+  }
+
   logout(): void { portalRepository.setSession(null); }
 }
 
@@ -29,8 +34,8 @@ export class ProductService {
 }
 
 export class OrderService {
-  place(input: PortalOrder): PortalOrder {
-    const order = { ...input, id: `PX-${Date.now().toString().slice(-6)}`, date: new Date().toISOString().slice(0, 10), status: "جديد" as const };
+  place(input: Omit<PortalOrder, "id" | "date" | "status">): PortalOrder {
+    const order: PortalOrder = { ...input, id: `PX-${Date.now().toString().slice(-6)}`, date: new Date().toISOString().slice(0, 10), status: "جديد" };
     portalRepository.addOrder(order);
     return order;
   }

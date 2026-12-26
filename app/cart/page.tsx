@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/components/cart-context";
+import { CheckoutButton } from "@/components/portal/CheckoutButton";
 import { products } from "@/lib/products";
 
 function getProduct(slug: string) {
@@ -95,8 +96,7 @@ export default function CartPage() {
                 <p className="cart-summary-message">مجموع المنتجات ({items.reduce((count, item) => count + item.quantity, 0)}): <strong>{formatPrice(total)}</strong></p>
                 <p className="cart-summary-shipping">تكلفة الشحن تُحدد عند تأكيد الطلب.</p>
                 <div className="cart-summary-total"><span>الإجمالي</span><strong>{formatPrice(total)}</strong></div>
-                <button className="button button-primary cart-checkout-button" type="button" disabled aria-describedby="cart-payment-note">تابع لإتمام عملية الشراء <ArrowLeft size={17} /></button>
-                <p className="cart-payment-note" id="cart-payment-note">الدفع الإلكتروني قريبًا.</p>
+                <CheckoutButton />
               </section>
               <section className="cart-recommendations">
                 <h2>قد تحتاج أيضًا</h2>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "@/styles/portal-ui.css";
+import "@/styles/account-ui.css";
 import { CartProvider } from "@/components/cart-context";
 import { AppChrome } from "@/components/portal/AppChrome";
 
