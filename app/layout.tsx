@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/styles/portal-ui.css";
 import { CartProvider } from "@/components/cart-context";
-import { FloatingContactLinks, Header, Footer } from "@/components/site-shell";
+import { AppChrome } from "@/components/portal/AppChrome";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 const metadataBase = siteUrl ? new URL(siteUrl) : undefined;
@@ -26,5 +27,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body><CartProvider><Header /><main>{children}</main><Footer /><FloatingContactLinks /></CartProvider></body></html>;
+  return <html lang="ar" dir="rtl"><body><CartProvider><AppChrome>{children}</AppChrome></CartProvider></body></html>;
 }
