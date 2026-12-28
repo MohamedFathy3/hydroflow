@@ -1,4 +1,4 @@
-import { cartSchema, type CartItem } from "./cart.schema";
+import { CART_COOKIE, parseCart, type CartItem } from "./cart.schema";
 
 export interface CartStorage {
   read(): CartItem[];
@@ -6,18 +6,12 @@ export interface CartStorage {
 }
 
 export class CookieCartStorage implements CartStorage {
-  private readonly name = "promax-cart";
+  private readonly name = CART_COOKIE;
   private readonly maxAge = 60 * 60 * 24 * 30;
 
   read(): CartItem[] {
     const match = document.cookie.match(new RegExp(`(?:^|; )${this.name}=([^;]*)`));
-    if (!match) return [];
-    try {
-      const pairs = decodeURIComponent(match[1]).split(",").map((pair) => pair.split(":").map(Number));
-      return cartSchema.parse(pairs.map(([productId, quantity]) => ({ productId, quantity })));
-    } catch {
-      return [];
-    }
+    return parseCart(match && decodeURIComponent(match[1]));
   }
 
   write(items: CartItem[]): void {

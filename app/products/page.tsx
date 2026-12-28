@@ -1,9 +1,10 @@
+import { SITE_URL } from "@/features/shared/public-url";
 import type { Metadata } from "next";
 import { PackageSearch } from "lucide-react";
 import { ProductCatalog } from "@/components/catalog";
 import { getCatalog } from "@/features/catalog/catalog.server";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+const siteUrl = SITE_URL;
 export const metadata: Metadata = {
   title: "كتالوج المنتجات الصناعية",
   description: "تصفح مكونات النيوماتيك والهيدروليك وخراطيم ووصلات وتحكم صناعي للمصانع. أضف المنتجات إلى قائمة طلبك واطلب عرض سعر حسب مواصفات التطبيق.",

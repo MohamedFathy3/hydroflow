@@ -1,13 +1,16 @@
+import { SITE_URL } from "@/features/shared/public-url";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import "@/styles/portal-ui.css";
 import "@/styles/account-ui.css";
 import { CartProvider } from "@/components/cart-context";
+import { CART_COOKIE, parseCart } from "@/features/cart/cart.schema";
 import { CatalogProvider } from "@/features/catalog/catalog-context";
 import { getCatalogOrEmpty } from "@/features/catalog/catalog.server";
 import { AppChrome } from "@/components/portal/AppChrome";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+const siteUrl = SITE_URL;
 const metadataBase = siteUrl ? new URL(siteUrl) : undefined;
 const logoUrl = "/LOGO.jpeg";
 
@@ -33,5 +36,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const { categories, brands, products } = await getCatalogOrEmpty();
   // بيانات الكارت بس بتروح للمتصفح مع كل صفحة
   const cards = products.map(({ description, applications, gallery, ...card }) => card);
-  return <html lang="ar" dir="rtl"><body><CatalogProvider catalog={{ categories, brands, products: cards }}><CartProvider><AppChrome>{children}</AppChrome></CartProvider></CatalogProvider></body></html>;
+  const cart = parseCart((await cookies()).get(CART_COOKIE)?.value);
+  return <html lang="ar" dir="rtl"><body><CatalogProvider catalog={{ categories, brands, products: cards }}><CartProvider initial={cart}><AppChrome>{children}</AppChrome></CartProvider></CatalogProvider></body></html>;
 }

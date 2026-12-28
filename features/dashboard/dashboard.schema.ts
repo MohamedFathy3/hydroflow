@@ -17,3 +17,4 @@ export const customerOverviewSchema = z.object({
 export type Overview = z.output<typeof overviewSchema>;
 export type AdminOverview = z.output<typeof adminOverviewSchema>;
 export type CompanyOverview = z.output<typeof companyOverviewSchema>;
+export type CustomerOverview = z.output<typeof customerOverviewSchema>;

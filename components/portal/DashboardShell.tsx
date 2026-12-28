@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bell, Boxes, Building2, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Package, Settings, ShieldCheck, Tags, Users, UserRound } from "lucide-react";
+import { adminAuth, companyAuth } from "@/features/auth/auth.service";
+import { useTab } from "@/features/shared/hooks/use-tab";
 import styles from "./DashboardShell.module.css";
 
 type Role = "admin" | "company";
@@ -11,8 +14,15 @@ const menus: Record<Role, NavItem[]> = {
   company: [{ key: "overview", label: "نظرة عامة", icon: LayoutDashboard }, { key: "products", label: "منتجاتي", icon: Package }, { key: "orders", label: "الطلبات", icon: ClipboardList }, { key: "customers", label: "العملاء المحتملون", icon: Users }, { key: "settings", label: "ملف الشركة", icon: Settings }],
 };
 
-export function DashboardShell({ role, name, note, newOrders, activeTab, onNavigate, onSignOut, children }: { role: Role; name: string; note: string; newOrders: number; activeTab: string; onNavigate: (tab: string) => void; onSignOut: () => void; children: React.ReactNode }) {
+export function DashboardShell({ role, name, note, newOrders, activeTab, children }: { role: Role; name: string; note: string; newOrders: number; activeTab: string; children: React.ReactNode }) {
   const admin = role === "admin";
+  const router = useRouter();
+  const onNavigate = useTab();
+  const onSignOut = async () => {
+    await (admin ? adminAuth : companyAuth).logout().catch(() => undefined);
+    onNavigate("overview");
+    router.refresh();
+  };
   const title = admin ? "مساحة الإدارة" : "بوابة الشركاء";
   return <div className={styles.frame}>
     <aside className={styles.sidebar}>

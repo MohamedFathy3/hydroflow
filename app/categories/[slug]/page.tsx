@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/features/shared/public-url";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpLeft, PackageSearch } from "lucide-react";
@@ -5,7 +6,7 @@ import { notFound } from "next/navigation";
 import { BrandSlider } from "@/components/brand-slider";
 import { getCatalog } from "@/features/catalog/catalog.server";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+const siteUrl = SITE_URL;
 
 type Props = { params: Promise<{ slug: string }> };
 

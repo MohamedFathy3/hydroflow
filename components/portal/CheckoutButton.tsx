@@ -1,23 +1,19 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import { useCart } from "@/components/cart-context";
-import { customerAuth } from "@/features/auth/auth.service";
 import { customerOrders } from "@/features/orders/order.service";
 import { ApiError, errorMessage } from "@/features/shared/api/api-error";
 
-export function CheckoutButton({ ready }: { ready: boolean }) {
+export function CheckoutButton({ ready, savedAddress }: { ready: boolean; savedAddress: string }) {
   const router = useRouter();
   const { items, clear } = useCart();
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(savedAddress);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    customerAuth.current().then((account) => setAddress((current) => current || account?.address || "")).catch(() => undefined);
-  }, []);
   const checkout = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError("");
     try {

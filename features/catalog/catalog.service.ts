@@ -12,5 +12,3 @@ export class CatalogService extends BaseService {
     return { categories, brands, products };
   }
 }
-
-export const catalogService = new CatalogService();

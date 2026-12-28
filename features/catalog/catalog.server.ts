@@ -1,9 +1,11 @@
 import { connection } from "next/server";
 import type { Catalog, ProductDetails } from "./catalog.schema";
-import { catalogService } from "./catalog.service";
+import { publicApi } from "@/features/shared/api/server-api";
+import { CatalogService } from "./catalog.service";
 
 // المنتج اللي الأدمن يعتمده يظهر في المتجر خلال 15 ثانية، من غير ما كل زيارة تكلم الباك إند
 const LIFETIME = 15_000;
+const catalogService = new CatalogService(publicApi);
 let cached: { catalog: Promise<Catalog<ProductDetails>>; expires: number } | null = null;
 
 export async function getCatalog(): Promise<Catalog<ProductDetails>> {

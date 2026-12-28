@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
-import type { AuthService } from "@/features/auth/auth.service";
+import { adminAuth, companyAuth } from "@/features/auth/auth.service";
 import { errorMessage } from "@/features/shared/api/api-error";
 
-export function PortalLogin<Account>({ title, auth, onLogin }: { title: string; auth: AuthService<Account>; onLogin: (account: Account) => void }) {
+export function PortalLogin({ role }: { role: "admin" | "company" }) {
+  const router = useRouter();
+  const title = role === "admin" ? "مساحة الإدارة" : "بوابة الشركاء";
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError("");
-    try { onLogin(await auth.login(form)); }
+    try { await (role === "admin" ? adminAuth : companyAuth).login(form); router.refresh(); }
     catch (cause) { setError(errorMessage(cause)); setBusy(false); }
   };
   return <div className="account-page"><section className="account-card"><Link href="/" className="account-brand"><span>P</span><b>PROMAX</b></Link><div className="account-heading"><span className="portal-eyebrow">{title}</span><h1>تسجيل الدخول</h1><p>ادخل ببيانات حسابك للوصول إلى لوحة التحكم.</p></div>

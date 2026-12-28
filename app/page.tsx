@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/features/shared/public-url";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft, BadgeCheck, CircleGauge, Factory, MoveLeft, Wrench } from "lucide-react";
@@ -6,7 +7,7 @@ import { CategoryCarousel } from "@/components/category-carousel";
 import { BannerSlider } from "@/components/banner-slider";
 import { HomeBrandSlider } from "@/components/home-brand-slider";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: "مستلزمات نيوماتيك وهيدروليك للمصانع",

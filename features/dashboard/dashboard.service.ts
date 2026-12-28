@@ -14,5 +14,3 @@ export class DashboardService extends BaseService {
     return this.getOne("/api/my-dashboard", customerOverviewSchema);
   }
 }
-
-export const dashboardService = new DashboardService();

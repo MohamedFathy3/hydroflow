@@ -25,6 +25,3 @@ export class CompanyCustomerService extends CustomerService {
     return { ...page, withOrders: page.total };
   }
 }
-
-export const adminCustomers = new AdminCustomerService();
-export const companyCustomers = new CompanyCustomerService();

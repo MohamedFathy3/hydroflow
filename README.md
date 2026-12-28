@@ -15,13 +15,14 @@
 
 كل قسم ليه فولدر في `features`: ملف Zod لشكل البيانات، و Service (كلاس) بيكلم الباك إند. التفاصيل وطريقة إضافة قسم جديد في `features/README.md`.
 
-مفيش `localStorage`. الدخول في كوكي HttpOnly مش بتتقري من الجافاسكريبت، والسلة كوكي عادية فيها كود المنتج والكمية بس.
+الصفحات بتتجهز على السيرفر ببياناتها. المتصفح بيكلم الموقع نفسه بس (`/backend/...`)، والموقع هو اللي بيكلم الـ API.
+
+مفيش `localStorage`. كوكيز الدخول و CSRF كلها HttpOnly وعلى دومين الموقع بس، والسلة كوكي عادية فيها كود المنتج والكمية بس.
 
 ## على السيرفر
 
 الموقع بقى محتاج سيرفر Node (`pnpm build` ثم `pnpm start`)، لأن المنتجات بتيجي من الداتابيز. فولدر `out` القديم مبقاش بيتحدث.
 
-- `NEXT_PUBLIC_API_URL`: رابط الباك إند، على نفس الدومين الأساسي للموقع (مثلًا `example.com` و `api.example.com`).
-- `NEXT_PUBLIC_SITE_URL`: رابط الموقع، لروابط canonical و sitemap.
+الروابط الحقيقية مكتوبة في `features/shared/public-url.ts` و `features/shared/api/config.ts`، و `pnpm build` بيستخدمها لوحده. `pnpm dev` بيفضل على `localhost`.
 
-لازم يتحطوا قبل `pnpm build`.
+لو الدومين اتغير، غيّره في الملفين دول، أو حط `NEXT_PUBLIC_API_URL` و `NEXT_PUBLIC_SITE_URL` في `.env` قبل `pnpm build`. بعد أي تغيير لازم `pnpm build` وتشغيل الموقع من جديد.

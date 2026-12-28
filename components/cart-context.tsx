@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { MAX_CART_ITEMS, type CartItem } from "@/features/cart/cart.schema";
 import { cartStorage } from "@/features/cart/cart.storage";
 import type { Product } from "@/features/catalog/catalog.schema";
@@ -15,9 +15,8 @@ type CartValue = {
 };
 const CartContext = createContext<CartValue | null>(null);
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  useEffect(() => { setItems(cartStorage.read()); }, []);
+export function CartProvider({ initial, children }: { initial: CartItem[]; children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>(initial);
 
   // بنقرا الكوكي قبل كل تعديل علشان لو الموقع مفتوح في أكتر من تاب
   const change = useCallback((edit: (items: CartItem[]) => CartItem[]) => {

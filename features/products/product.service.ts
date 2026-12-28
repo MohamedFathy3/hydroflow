@@ -1,4 +1,5 @@
 import type { ZodType } from "zod";
+import type { ApiClient } from "@/features/shared/api/api-client";
 import { mediaService, type MediaService } from "@/features/media/media.service";
 import { BaseService, type ListFilters, type Page } from "@/features/shared/api/base-service";
 import { adminProductFormSchema, importResultSchema, managedProductSchema, productFormSchema, PUBLISHED, type ImportResult, type ManagedProduct, type ProductForm } from "./product.schema";
@@ -7,8 +8,8 @@ export abstract class ProductService extends BaseService {
   protected abstract readonly path: string;
   protected abstract readonly form: ZodType<object>;
 
-  constructor(private readonly media: MediaService = mediaService) {
-    super();
+  constructor(api?: ApiClient, private readonly media: MediaService = mediaService) {
+    super(api);
   }
 
   list(filters: ListFilters): Promise<Page<ManagedProduct>> {

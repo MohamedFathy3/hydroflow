@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/features/shared/public-url";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { ProductCard } from "@/components/catalog";
 import { ProductDetailActions } from "@/components/product-detail-actions";
 import { ProductImageGallery } from "@/components/product-image-gallery";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+const siteUrl = SITE_URL;
 
 async function findProduct(slug: string) {
   const { products } = await getCatalog();
