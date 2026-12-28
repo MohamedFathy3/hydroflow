@@ -50,7 +50,7 @@ export function BannerSlider() {
               aria-hidden={index !== active}
               style={{ transform: `translateX(${offset * 100}%)` }}
             >
-              <img src={banner.src} alt={banner.alt} loading={index === 0 ? "eager" : "lazy"} />
+              <img src={encodeURI(banner.src)} alt={banner.alt} loading={index === 0 ? "eager" : "lazy"} />
             </div>
           );
         })}

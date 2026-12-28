@@ -3,6 +3,8 @@ import "./globals.css";
 import "@/styles/portal-ui.css";
 import "@/styles/account-ui.css";
 import { CartProvider } from "@/components/cart-context";
+import { CatalogProvider } from "@/features/catalog/catalog-context";
+import { getCatalogOrEmpty } from "@/features/catalog/catalog.server";
 import { AppChrome } from "@/components/portal/AppChrome";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -27,6 +29,9 @@ export const metadata: Metadata = {
   applicationName: "PROMAX",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body><CartProvider><AppChrome>{children}</AppChrome></CartProvider></body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { categories, brands, products } = await getCatalogOrEmpty();
+  // بيانات الكارت بس بتروح للمتصفح مع كل صفحة
+  const cards = products.map(({ description, applications, gallery, ...card }) => card);
+  return <html lang="ar" dir="rtl"><body><CatalogProvider catalog={{ categories, brands, products: cards }}><CartProvider><AppChrome>{children}</AppChrome></CartProvider></CatalogProvider></body></html>;
 }

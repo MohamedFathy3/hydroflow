@@ -3,18 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ProductCatalog } from "@/components/catalog";
-import { brands } from "@/lib/brands";
-import { products } from "@/lib/products";
+import { getCatalog } from "@/features/catalog/catalog.server";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return brands.map((brand) => ({ slug: brand.slug }));
+async function findBrand(slug: string) {
+  const { brands, products } = await getCatalog();
+  return { products, brand: brands.find((item) => item.slug === decodeURIComponent(slug)) };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const brand = brands.find((item) => item.slug === slug);
+  const { brand } = await findBrand(slug);
   if (!brand) return { title: "العلامة التجارية غير موجودة", robots: { index: false, follow: false } };
 
   return {
@@ -25,10 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BrandProductsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const brand = brands.find((item) => item.slug === slug);
+  const { products, brand } = await findBrand(slug);
   if (!brand) notFound();
 
-  const brandProducts = products.filter((product) => product.brand === brand.slug);
+  const brandProducts = products.filter((product) => product.brand?.id === brand.id);
 
   return (
     <div className="page-shell">
@@ -37,7 +35,7 @@ export default async function BrandProductsPage({ params }: { params: Promise<{ 
           <Link href="/">الرئيسية</Link><i>/</i><Link href="/products/">كل المنتجات</Link><i>/</i><b>{brand.name}</b>
         </div>
         <div className="brand-products-banner">
-          <div className="brand-products-logo"><img src={brand.src} alt={brand.name} /></div>
+          <div className="brand-products-logo">{brand.imageUrl && <img src={brand.imageUrl} alt={brand.name} />}</div>
           <div>
             <span className="eyebrow">العلامة التجارية</span>
             <h1>{brand.name}</h1>

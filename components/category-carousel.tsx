@@ -3,9 +3,10 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { carouselCategories } from "@/lib/carousel-categories";
+import { useCatalog } from "@/features/catalog/catalog-context";
 
 export function CategoryCarousel() {
+  const { categories } = useCatalog();
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -24,10 +25,10 @@ export function CategoryCarousel() {
         <ArrowLeft size={18} />
       </button>
       <div className="category-strip-track" ref={trackRef} dir="rtl">
-        {carouselCategories.map((category, index) => (
-          <Link className="category-strip-item" key={`${category.slug}-${index}`} href={`/categories/${category.slug}/`}>
-            <img src={category.image} alt="" loading="lazy" decoding="async" />
-            <b>{category.name}</b>
+        {categories.map((category) => (
+          <Link className="category-strip-item" key={category.slug} href={`/categories/${category.slug}/`}>
+            {category.imageUrl && <img src={category.imageUrl} alt="" loading="lazy" decoding="async" />}
+            <b>{category.title}</b>
           </Link>
         ))}
       </div>

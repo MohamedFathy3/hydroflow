@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpLeft, ChevronDown, Headset, MapPin, Menu, MessageCircle, Phone, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { useCart } from "@/components/cart-context";
-import { brands } from "@/lib/brands";
-import { products } from "@/lib/products";
-import { navigationCategories } from "@/lib/navigation-categories";
+import { useCatalog } from "@/features/catalog/catalog-context";
 
 const brandLogo = "/LOGO.jpeg";
 
@@ -21,6 +19,7 @@ function BrandLogo({ footer = false }: { footer?: boolean }) {
 
 export function Header() {
   const { count } = useCart();
+  const { categories, brands, products } = useCatalog();
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
@@ -50,20 +49,20 @@ export function Header() {
       <nav className={open ? "main-nav nav-open" : "main-nav"} aria-label="تصنيفات المتجر">
         <div className="container nav-categories">
           <Link className="nav-home" href="/" onClick={closeMenus}>الرئيسية</Link>
-          {navigationCategories.map((category, index) => {
-            const categoryId = `${category.slug}-${index}`;
-            const categoryProducts = products.filter((product) => (category.productCategories as readonly string[]).includes(product.category));
-            const categoryBrands = brands.filter((brand) => categoryProducts.some((product) => product.brand === brand.slug));
+          {categories.map((category) => {
+            const categoryId = String(category.id);
+            const categoryProducts = products.filter((product) => product.category.id === category.id);
+            const categoryBrands = brands.filter((brand) => categoryProducts.some((product) => product.brand?.id === brand.id));
             const isActive = activeMenu === categoryId;
             return (
               <div className={`nav-category${isActive ? " is-open" : ""}`} key={categoryId} onMouseEnter={() => setActiveMenu(categoryId)} onMouseLeave={() => setActiveMenu(null)}>
                 <button className="nav-category-trigger" type="button" aria-expanded={isActive} aria-controls={`mega-${categoryId}`} onFocus={() => setActiveMenu(categoryId)} onClick={() => setActiveMenu(isActive ? null : categoryId)}>
-                  <span>{category.name}</span><ChevronDown size={14} aria-hidden="true" />
+                  <span>{category.title}</span><ChevronDown size={14} aria-hidden="true" />
                 </button>
                 <div className="mega-menu" id={`mega-${categoryId}`} hidden={!isActive}>
                   <div className="mega-copy">
                     <span className="eyebrow">تصفّح التصنيف</span>
-                    <h2>{category.name}</h2>
+                    <h2>{category.title}</h2>
                     <p>{category.description}</p>
                     <Link className="mega-all" href={`/categories/${category.slug}/`} onClick={closeMenus}>كل منتجات التصنيف <ArrowUpLeft size={16} /></Link>
                   </div>
@@ -75,7 +74,7 @@ export function Header() {
                     <h3>العلامات التجارية</h3>
                     {categoryBrands.length ? (
                       <div className="mega-brand-grid">
-                        {categoryBrands.map((brand) => <Link className="mega-brand" key={brand.slug} href={`/brands/${brand.slug}/`} onClick={closeMenus} aria-label={`عرض منتجات ${brand.name}`}><Image src={brand.src} alt={brand.name} width={96} height={48} unoptimized /><span>{brand.name}</span></Link>)}
+                        {categoryBrands.map((brand) => <Link className="mega-brand" key={brand.slug} href={`/brands/${brand.slug}/`} onClick={closeMenus} aria-label={`عرض منتجات ${brand.name}`}>{brand.imageUrl && <Image src={brand.imageUrl} alt={brand.name} width={96} height={48} unoptimized />}<span>{brand.name}</span></Link>)}
                       </div>
                     ) : <span className="mega-empty">ستظهر هنا العلامات المتاحة عند إضافة المنتجات.</span>}
                   </div>

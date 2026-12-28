@@ -1,0 +1,546 @@
+{
+  "info": {
+    "_postman_id": "80f1b706-11b7-4e10-b8ee-2a0a671a5210",
+    "name": "Hydroflow / PROMAX API",
+    "description": "عقد API مقترح مبني على تدفقات الواجهة الحالية لتسليمه لفريق الباك إند. هذه المسارات غير مطبقة في المشروع حاليًا؛ الواجهة تستخدم بيانات تجريبية في localStorage. غيّر baseUrl إلى عنوان خدمة الباك إند.\n\nالقواعد العامة المقترحة:\n- Base path: /api/v1، وكل الطلبات والاستجابات JSON.\n- المصادقة: Bearer JWT، والأدوار customer وcompany وadmin؛ كل مسار محمي موضح في وصفه.\n- العملة EGP. الباك إند هو مصدر الحقيقة للأسعار والإجماليات والمخزون؛ لا تثق بالسعر أو الإجمالي أو الحالة أو هوية العميل الواردة من العميل.\n- حالة الطلب: جديد، قيد التجهيز، تم الشحن، مكتمل، ملغي. حالة المنتج: منشور، بانتظار المراجعة، مسودة. حالة الشركة: نشطة، قيد المراجعة، موقوفة.\n- القوائم تدعم page وlimit، ويمكن إضافة q للتصفية النصية. شكل مقترح: { data: [], pagination: { page, limit, total, totalPages } }.\n- شكل الخطأ المقترح: { error: { code, message, details? } }.\n- إنشاء الطلب حاليًا تجريبي ولا يوجد دفع إلكتروني أو بوابة دفع في الواجهة.\n- يلزم إنشاء حسابات اختبار لأدوار customer وcompany وadmin في الباك إند. بيانات الدخول التجريبية القديمة في الواجهة لا تحتوي كلمة مرور صالحة.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000", "type": "string" },
+    { "key": "customerToken", "value": "", "type": "string" },
+    { "key": "companyToken", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "customerEmail", "value": "customer@example.com", "type": "string" },
+    { "key": "customerPassword", "value": "CHANGE_ME", "type": "string" },
+    { "key": "companyEmail", "value": "company@example.com", "type": "string" },
+    { "key": "companyPassword", "value": "CHANGE_ME", "type": "string" },
+    { "key": "adminEmail", "value": "admin@example.com", "type": "string" },
+    { "key": "adminPassword", "value": "CHANGE_ME", "type": "string" },
+    { "key": "customerName", "value": "نورهان أحمد", "type": "string" },
+    { "key": "customerId", "value": "", "type": "string" },
+    { "key": "companyId", "value": "", "type": "string" },
+    { "key": "productId", "value": "", "type": "string" },
+    { "key": "orderId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/health",
+            "description": "فحص جاهزية خدمة الباك إند. استجابة مقترحة: { \"status\": \"ok\" }."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "التسجيل وتسجيل الدخول وإدارة الجلسة. كلمات المرور تُخزّن مجزأة في الباك إند ولا تُعاد في الاستجابة.",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"phone\": \"01012345678\",\n  \"city\": \"القاهرة\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "إنشاء حساب عميل. الحقول المطلوبة: name (حرفان فأكثر)، email، phone (8 أحرف فأكثر)، city، password (8 أحرف فأكثر). يجب رفض البريد المكرر. استجابة مقترحة: { \"user\": { \"id\", \"name\", \"email\", \"phone\", \"city\", \"joinedAt\", \"role\": \"customer\" }, \"accessToken\": \"...\", \"tokenType\": \"Bearer\" }."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.accessToken) pm.collectionVariables.set('customerToken', body.accessToken);",
+                  "  if (body.user && body.user.id) pm.collectionVariables.set('customerId', body.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "تسجيل دخول العميل. يضبط الاختبار customerToken وcustomerId عند وجود accessToken وuser.id في الاستجابة. أنشئ الحساب أولًا أو استخدم بيانات اختبار أنشأها الباك إند."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login succeeds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.accessToken) pm.collectionVariables.set('customerToken', body.accessToken);",
+                  "  if (body.user && body.user.id) pm.collectionVariables.set('customerId', body.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login company",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"password\": \"{{companyPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "تسجيل دخول حساب الشركة. اضبط المتغيرات ببيانات شركة اختبار أنشأها الباك إند؛ يخزن الاختبار accessToken وuser.id عند نجاحه."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login succeeds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.accessToken) pm.collectionVariables.set('companyToken', body.accessToken);",
+                  "  if (body.user && body.user.id) pm.collectionVariables.set('companyId', body.user.companyId || body.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "تسجيل دخول المسؤول. يجب إنشاء حساب المسؤول بشكل آمن خارج التسجيل العام؛ يخزن الاختبار accessToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login succeeds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.accessToken) pm.collectionVariables.set('adminToken', body.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "يرجع المستخدم والدور المرتبطين بالتوكن الحالي."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "إنهاء الجلسة أو إبطال refresh token حسب آلية المصادقة المختارة. عند استخدام JWT قصير العمر فقط يمكن أن تكون الاستجابة 204."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public catalog",
+      "description": "كتالوج المنتجات العام يعرض المنتجات المنشورة فقط. يلزم توحيد كتالوج الواجهة وبيانات لوحة التحكم في مصدر بيانات واحد.",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=1&limit=20&q=&category=&brand=&sort=createdAt&order=desc",
+            "description": "قائمة المنتجات المنشورة. يدعم البحث بالاسم، والتصفية حسب category وbrand، مع pagination. حقول المنتج العامة المقترحة: id، slug، name، brand، image، gallery، category، summary، description، applications، price، stock، companyId. لا تعرض بيانات المنتجات غير المنشورة."
+          }
+        },
+        {
+          "name": "Get product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "description": "تفاصيل منتج منشور باستخدام id أو slug، حسب قرار الباك إند. يرجع 404 للمنتج غير الموجود أو غير المنشور."
+          }
+        },
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "description": "التصنيفات الظاهرة في واجهة المتجر: هواء مضغوط، هيدروليك، مكوّنات وتحكم، خراطيم ووصلات. استجابة مقترحة: { \"data\": [{ \"slug\", \"name\", \"description\", \"productCount\" }] }."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer profile",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/customers/me",
+            "description": "بيانات العميل الحالي من التوكن. لا تقبل customerId من العميل لتحديد مالك الحساب."
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"نورهان أحمد\",\n  \"phone\": \"01012345678\",\n  \"city\": \"القاهرة\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/customers/me",
+            "description": "تحديث بيانات الحساب التي تعرضها صفحة البروفايل. الحقول القابلة للتحديث: name، phone، city. البريد الإلكتروني ومعرّف العميل لا يتغيران من هذا المسار."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders / checkout",
+      "description": "العميل يرسل productId وquantity فقط. يتحقق الباك إند من المنتج المنشور والمخزون، ثم يحسب السعر والإجمالي من قاعدة البيانات وينشئ الطلب بحالة جديد.",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"notes\": \"يرجى الاتصال قبل التوصيل\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/orders",
+            "description": "إنشاء طلب للعميل المسجل. لا تستقبل customerId أو customerName أو price أو total أو status من الواجهة. خصم المخزون وإنشاء الطلب يجب أن يكونا ضمن معاملة واحدة. لا يتم تحصيل أي مبلغ في التدفق الحالي. الاستجابة المقترحة تتضمن order: { id, customerId, customerName, date, status, total, items: [{ productId, title, quantity, price }] }."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const order = body.order || body;",
+                  "  if (order.id) pm.collectionVariables.set('orderId', order.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my orders",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/orders/my?page=1&limit=20",
+            "description": "طلبات العميل الحالي مرتبة بالأحدث. لا تُرجع طلبات عميل آخر حتى لو غُيّر query parameter."
+          }
+        },
+        {
+          "name": "Get my order",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+            "description": "تفاصيل الطلب. يسمح للعميل بقراءة طلباته فقط؛ المسؤول أو الشركة ذات المنتجات في الطلب يمكنهما القراءة وفق الصلاحيات."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company workspace",
+      "description": "كل المسارات هنا تتطلب Bearer token بدور company، ويجب عزل البيانات تلقائيًا حسب الشركة الموجودة في التوكن.",
+      "item": [
+        {
+          "name": "Company dashboard summary",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/dashboard",
+            "description": "ملخص لوحة الشركة: إجمالي الطلبات والمبيعات، المنتجات المنشورة، وعدد العملاء المهتمين. تكون الأرقام محسوبة من منتجات وطلبات الشركة فقط."
+          }
+        },
+        {
+          "name": "Get company profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/profile",
+            "description": "بيانات الشركة الحالية، بما فيها name وemail وcity وstatus وjoinedAt."
+          }
+        },
+        {
+          "name": "Update company profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PROMAX للصناعات\",\n  \"email\": \"sales@promax-eg.com\",\n  \"city\": \"الجيزة\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/company/profile",
+            "description": "تحديث اسم الشركة وبريدها ومدينة النشاط. لا تسمح للشركة بتغيير status أو products أو companyId من هذا المسار."
+          }
+        },
+        {
+          "name": "List my products",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/products?page=1&limit=20&q=&status=",
+            "description": "قائمة منتجات الشركة الحالية، مع تصفية اختيارية بالبحث والحالة."
+          }
+        },
+        {
+          "name": "Create product for review",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"صمام تحكم هوائي 5/2\",\n  \"category\": \"هواء مضغوط\",\n  \"price\": 1620,\n  \"stock\": 9,\n  \"image\": \"https://example.com/product.jpg\",\n  \"summary\": \"صمام للتحكم في اتجاه الهواء\",\n  \"description\": \"مواصفات المنتج وتفاصيل الاستخدام\",\n  \"brand\": \"festo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/company/products",
+            "description": "إنشاء منتج تابع للشركة الموجودة في التوكن، بحالة بانتظار المراجعة تلقائيًا. الحقول المطلوبة: name بطول حرفين على الأقل، category من التصنيفات المعتمدة، price أكبر من صفر، stock عدد صحيح غير سالب. لا تستقبل companyId أو status من العميل."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const product = body.product || body;",
+                  "  if (product.id) pm.collectionVariables.set('productId', product.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my product",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"صمام تحكم هوائي 5/2\",\n  \"price\": 1700,\n  \"stock\": 12\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/company/products/{{productId}}",
+            "description": "تعديل منتج تملكه الشركة فقط. اقترح إعادة المنتج للمراجعة عند تعديل بيانات جوهرية بعد النشر؛ لا تسمح بتغيير companyId أو اعتماد المنتج من حساب الشركة."
+          }
+        },
+        {
+          "name": "Delete my product",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/products/{{productId}}",
+            "description": "حذف أو أرشفة منتج تملكه الشركة. يفضّل منع الحذف النهائي إذا كان المنتج مرتبطًا بطلبات محفوظة."
+          }
+        },
+        {
+          "name": "List company orders",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/orders?page=1&limit=20&q=&status=",
+            "description": "قائمة الطلبات التي تحتوي على منتج واحد على الأقل تابع للشركة الحالية. تتضمن بيانات العميل اللازمة لمتابعة الطلب."
+          }
+        },
+        {
+          "name": "Update company order status",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"قيد التجهيز\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/company/orders/{{orderId}}/status",
+            "description": "تحديث حالة طلب مرتبط بمنتج من الشركة، إلى واحدة من: جديد، قيد التجهيز، تم الشحن، مكتمل، ملغي. يجب على الخادم التحقق من ملكية الشركة للمنتجات داخل الطلب قبل التحديث."
+          }
+        },
+        {
+          "name": "List interested customers",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{companyToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/company/customers?page=1&limit=20&q=",
+            "description": "العملاء الذين لديهم طلب واحد على الأقل يحتوي منتجًا للشركة الحالية، مع عدد الطلبات وإجمالي مشتريات منتجات الشركة."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin workspace",
+      "description": "كل المسارات هنا تتطلب Bearer token بدور admin.",
+      "item": [
+        {
+          "name": "Admin dashboard summary",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/dashboard",
+            "description": "مؤشرات لوحة الإدارة: إجمالي المبيعات مع استبعاد الطلبات الملغاة، عدد الطلبات والشركات والعملاء، وعدد المنتجات والشركات قيد المراجعة."
+          }
+        },
+        {
+          "name": "List companies",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/companies?page=1&limit=20&q=&status=",
+            "description": "قائمة الشركات مع الاسم والبريد والمدينة وعدد المنتجات وتاريخ التسجيل والحالة. يدعم البحث والتصفية."
+          }
+        },
+        {
+          "name": "Update company status",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"نشطة\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/companies/{{companyId}}/status",
+            "description": "تغيير حالة الشركة إلى نشطة أو قيد المراجعة أو موقوفة. يجب تسجيل المسؤول الذي نفذ التغيير."
+          }
+        },
+        {
+          "name": "List all products",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/products?page=1&limit=20&q=&status=&companyId=",
+            "description": "إدارة كل المنتجات بما فيها المسودات والمنتجات التي تنتظر المراجعة. يدعم التصفية حسب الحالة والشركة."
+          }
+        },
+        {
+          "name": "Set product status / approve",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"منشور\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/status",
+            "description": "اعتماد المنتج بنشره أو إرجاعه للمراجعة أو تحويله لمسودة. القيم المسموحة: منشور، بانتظار المراجعة، مسودة. المنتج المنشور فقط يظهر في الكتالوج العام."
+          }
+        },
+        {
+          "name": "List all orders",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/orders?page=1&limit=20&q=&status=",
+            "description": "كل الطلبات مع بيانات العميل والعناصر والتاريخ والإجمالي والحالة. يدعم البحث برقم الطلب أو اسم العميل والتصفية بالحالة."
+          }
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"تم الشحن\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/status",
+            "description": "تغيير حالة الطلب إلى جديد أو قيد التجهيز أو تم الشحن أو مكتمل أو ملغي. سجّل actor ووقت التغيير، وأعد الحالة الجديدة."
+          }
+        },
+        {
+          "name": "List customers",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/customers?page=1&limit=20&q=",
+            "description": "قائمة العملاء مع الهاتف والمدينة وتاريخ الانضمام وعدد الطلبات وإجمالي المشتريات."
+          }
+        }
+      ]
+    }
+  ]
+}

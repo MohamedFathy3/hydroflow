@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/catalog";
-import { brands } from "@/lib/brands";
-import type { Product } from "@/lib/products";
+import type { Brand, Product } from "@/features/catalog/catalog.schema";
 
-export function BrandSlider({ products }: { products: Product[] }) {
-  const productBrands = new Set(products.map((product) => product.brand));
-  const visibleBrands = brands.filter((brand) => productBrands.has(brand.slug));
+export function BrandSlider({ brands, products }: { brands: Brand[]; products: Product[] }) {
+  const productBrands = new Set(products.map((product) => product.brand?.id));
+  const visibleBrands = brands.filter((brand) => productBrands.has(brand.id));
 
   return (
     <section className="brand-section category-brands" aria-labelledby="brands-heading">
@@ -23,7 +22,7 @@ export function BrandSlider({ products }: { products: Product[] }) {
                 href={`/brands/${brand.slug}/`}
                 aria-label={`عرض منتجات ${brand.name}`}
               >
-                <span className="brand-card-image"><img src={brand.src} alt={brand.name} loading="lazy" decoding="async" /></span>
+                <span className="brand-card-image">{brand.imageUrl && <img src={brand.imageUrl} alt={brand.name} loading="lazy" decoding="async" />}</span>
                 <span className="brand-card-name">{brand.name}</span>
               </Link>
             ))}

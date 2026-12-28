@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { brands } from "@/lib/brands";
+import { getCatalogOrEmpty } from "@/features/catalog/catalog.server";
 
-export function HomeBrandSlider() {
+export async function HomeBrandSlider() {
+  const { brands } = await getCatalogOrEmpty();
+  if (!brands.length) return null;
   return (
     <section className="home-brands-section" aria-labelledby="home-brands-heading">
       <div className="container">
@@ -22,7 +24,7 @@ export function HomeBrandSlider() {
                   aria-label={isDuplicate ? undefined : `عرض منتجات ${brand.name}`}
                   tabIndex={isDuplicate ? -1 : undefined}
                 >
-                  <img src={brand.src} alt={isDuplicate ? "" : brand.name} loading="lazy" decoding="async" />
+                  {brand.imageUrl ? <img src={brand.imageUrl} alt={isDuplicate ? "" : brand.name} loading="lazy" decoding="async" /> : <b>{brand.name}</b>}
                 </Link>
               ))}
             </div>

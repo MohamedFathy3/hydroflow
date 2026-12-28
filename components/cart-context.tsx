@@ -1,47 +1,44 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { Product } from "@/lib/products";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { MAX_CART_ITEMS, type CartItem } from "@/features/cart/cart.schema";
+import { cartStorage } from "@/features/cart/cart.storage";
+import type { Product } from "@/features/catalog/catalog.schema";
 
-type CartItem = { slug: string; name: string; category: Product["category"]; quantity: number };
 type CartValue = {
   items: CartItem[];
   count: number;
   add: (product: Product, quantity?: number) => void;
-  remove: (slug: string) => void;
-  setQuantity: (slug: string, quantity: number) => void;
+  remove: (productId: number) => void;
+  setQuantity: (productId: number, quantity: number) => void;
   clear: () => void;
 };
 const CartContext = createContext<CartValue | null>(null);
-const STORAGE_KEY = "fluidstore-cart-v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setItems(JSON.parse(saved) as CartItem[]);
-    } catch { /* تجاهل التخزين المحلي التالف */ }
-    setReady(true);
+  useEffect(() => { setItems(cartStorage.read()); }, []);
+
+  // بنقرا الكوكي قبل كل تعديل علشان لو الموقع مفتوح في أكتر من تاب
+  const change = useCallback((edit: (items: CartItem[]) => CartItem[]) => {
+    const next = edit(cartStorage.read());
+    cartStorage.write(next);
+    setItems(next);
   }, []);
-  useEffect(() => {
-    if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items, ready]);
+
   const value = useMemo<CartValue>(() => ({
     items,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
-    add: (product, quantity = 1) => setItems((current) => {
-      const amount = Math.max(1, Math.floor(quantity));
-      const found = current.find((item) => item.slug === product.slug);
-      return found
-        ? current.map((item) => item.slug === product.slug ? { ...item, quantity: item.quantity + amount } : item)
-        : [...current, { slug: product.slug, name: product.name, category: product.category, quantity: amount }];
+    add: (product, quantity = 1) => change((current) => {
+      const found = current.find((item) => item.productId === product.id);
+      const total = Math.min(product.stock, (found?.quantity ?? 0) + Math.max(1, Math.floor(quantity)));
+      if (found) return current.map((item) => item === found ? { ...item, quantity: total } : item);
+      return total < 1 || current.length >= MAX_CART_ITEMS ? current : [...current, { productId: product.id, quantity: total }];
     }),
-    remove: (slug) => setItems((current) => current.filter((item) => item.slug !== slug)),
-    setQuantity: (slug, quantity) => setItems((current) => current.map((item) => item.slug === slug ? { ...item, quantity: Math.max(1, quantity) } : item)),
-    clear: () => setItems([]),
-  }), [items]);
+    remove: (productId) => change((current) => current.filter((item) => item.productId !== productId)),
+    setQuantity: (productId, quantity) => change((current) => current.map((item) => item.productId === productId ? { ...item, quantity: Math.max(1, quantity) } : item)),
+    clear: () => change(() => []),
+  }), [items, change]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

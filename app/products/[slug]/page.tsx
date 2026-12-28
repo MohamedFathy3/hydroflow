@@ -2,25 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, FileText, Truck } from "lucide-react";
-import { getProduct, products } from "@/lib/products";
-import { brands } from "@/lib/brands";
+import { getCatalog } from "@/features/catalog/catalog.server";
+import { productColor } from "@/features/catalog/catalog.schema";
+import { currency } from "@/features/shared/format";
 import { ProductCard } from "@/components/catalog";
 import { ProductDetailActions } from "@/components/product-detail-actions";
 import { ProductImageGallery } from "@/components/product-image-gallery";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-export const dynamicParams = false;
-export function generateStaticParams() { return products.map((product) => ({ slug: product.slug })); }
+
+async function findProduct(slug: string) {
+  const { products } = await getCatalog();
+  return { products, product: products.find((item) => item.slug === decodeURIComponent(slug)) };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const { product } = await findProduct(slug);
   if (!product) return { title: "المنتج غير موجود", robots: { index: false, follow: false } };
-  const imageUrl = siteUrl && product.image ? `${siteUrl}${product.image}` : undefined;
+  const imageUrl = product.imageUrl ?? undefined;
   return {
-    title: `${product.name} — ${product.category}`,
+    title: `${product.name} — ${product.category.name}`,
     description: `${product.summary} اطلب عرض سعر لـ${product.name} بعد تحديد مواصفات تطبيقك الصناعي.`,
-    keywords: [product.name, product.category, "مستلزمات مصانع", "طلب عرض سعر"],
+    keywords: [product.name, product.category.name, "مستلزمات مصانع", "طلب عرض سعر"],
     ...(siteUrl ? { alternates: { canonical: `${siteUrl}/products/${product.slug}/` } } : {}),
     openGraph: {
       type: "article",
@@ -35,23 +39,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const { products, product } = await findProduct(slug);
   if (!product) notFound();
-  const brand = brands.find((item) => item.slug === product.brand);
-  const related = products.filter((item) => item.category === product.category && item.slug !== product.slug).slice(0, 3);
+  const { brand } = product;
+  const related = products.filter((item) => item.category.id === product.category.id && item.slug !== product.slug).slice(0, 3);
   return (
     <div className="page-shell">
       <div className="container product-detail">
         <div className="breadcrumb"><Link href="/">الرئيسية</Link><i>/</i><Link href="/products/">المنتجات</Link><i>/</i><b>{product.name}</b></div>
         <div className="detail-layout">
-          {product.image && <ProductImageGallery image={product.image} gallery={product.gallery} productName={product.name} category={product.category} color={product.color} />}
+          {product.imageUrl && <ProductImageGallery key={product.id} image={product.imageUrl} gallery={product.gallery} productName={product.name} category={product.category.name} color={productColor(product)} />}
           <div className="detail-copy">
-            {brand && <div className="detail-brand"><span>العلامة التجارية</span><img src={brand.src} alt={brand.name} /><b>{brand.name}</b></div>}
-            <span className="eyebrow">{product.category}</span>
+            {brand && <div className="detail-brand"><span>العلامة التجارية</span>{brand.imageUrl && <img src={brand.imageUrl} alt={brand.name} />}<b>{brand.name}</b></div>}
+            <span className="eyebrow">{product.category.name}</span>
             <h2>{product.name}</h2>
             <p className="detail-summary">{product.summary}</p>
             <p className="detail-description">{product.description}</p>
-            <div className="detail-price"><span>السعر</span><b>{product.price ? `${product.price} ج.م.` : "يُحدّد عند الطلب"}</b><small>سعر موحّد لجميع المنتجات</small></div>
+            <div className="detail-price"><span>السعر</span><b>{currency(product.price)}</b><small>{product.stock > 0 ? "متوفر" : "نفد المخزون"}</small></div>
             <div className="detail-shipping"><Truck size={18} aria-hidden="true" /><span>شحن سريع خلال 24 إلى 72 ساعة</span></div>
             <ProductDetailActions product={product} />
             <div className="detail-note"><FileText size={18} /><span>أرسل صورة القطعة أو مواصفات الخط للمساعدة في تحديد البديل المناسب.</span></div>
